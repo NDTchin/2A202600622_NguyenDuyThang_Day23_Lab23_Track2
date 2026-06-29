@@ -1,6 +1,6 @@
-## Day 23 Track 2 — Full observability stack
-## 7 services. Anchors deck §10 demo + lab tracks 01-05.
-## All ports bound to localhost only — no public exposure.
+## Day 23 Track 2 - Full observability stack
+## 7 services. Anchors deck section 10 demo + lab tracks 01-05.
+## All ports bound to localhost only - no public exposure.
 
 services:
   app:
@@ -26,9 +26,6 @@ services:
     networks: [obs]
 
   prometheus:
-    # v2.55 = the deck-sanctioned pre-v3 migration waypoint (deck §4: "upgrade to
-    # v2.55 before v3; rollback only to v2.55"). To try Prometheus 3.x native
-    # histograms (GA v3.8) bump to prom/prometheus:v3.12.0 (rules below are 3.x-compatible).
     image: prom/prometheus:v2.55.0
     container_name: day23-prometheus
     ports:
@@ -58,7 +55,13 @@ services:
     volumes:
       - ./02-prometheus-grafana/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
     environment:
-      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-https://hooks.slack.com/services/REPLACE/ME}
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-https://hooks.slack.com/services/REPLACE/ME/HERE}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        echo -n "$SLACK_WEBHOOK_URL" > /tmp/slack_webhook_url
+        exec /bin/alertmanager --config.file=/etc/alertmanager/alertmanager.yml
     networks: [obs]
 
   grafana:
@@ -96,8 +99,8 @@ services:
     image: jaegertracing/all-in-one:1.62.0
     container_name: day23-jaeger
     ports:
-      - "127.0.0.1:16686:16686"  # UI
-      - "127.0.0.1:14250:14250"  # gRPC OTLP-compatible
+      - "127.0.0.1:16686:16686"
+      - "127.0.0.1:14250:14250"
     environment:
       COLLECTOR_OTLP_ENABLED: "true"
     networks: [obs]
@@ -106,9 +109,9 @@ services:
     image: otel/opentelemetry-collector-contrib:0.114.0
     container_name: day23-otel-collector
     ports:
-      - "127.0.0.1:4317:4317"  # OTLP gRPC
-      - "127.0.0.1:4318:4318"  # OTLP HTTP
-      - "127.0.0.1:8888:8888"  # collector self-metrics
+      - "127.0.0.1:4317:4317"
+      - "127.0.0.1:4318:4318"
+      - "127.0.0.1:8898:8888"
     volumes:
       - ./03-tracing-and-logs/otel-collector/otel-config.yaml:/etc/otelcol-contrib/config.yaml:ro
     command: ["--config=/etc/otelcol-contrib/config.yaml"]

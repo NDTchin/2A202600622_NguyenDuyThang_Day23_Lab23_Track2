@@ -27,14 +27,23 @@ scrape_configs:
     static_configs:
       - targets: ['otel-collector:8888']
 
-  # Day 19 vector-store integration (optional, see §05)
-  # Uncomment + set DAY19_QDRANT_URL in .env
+  - job_name: 'day19-stub'
+    static_configs:
+      - targets: ['host.docker.internal:9101']
+    metrics_path: /metrics
+
+  - job_name: 'day20-stub'
+    static_configs:
+      - targets: ['host.docker.internal:9102']
+    metrics_path: /metrics
+
+  # Day 19 vector-store integration (optional, see section 05)
   # - job_name: 'day19-qdrant'
   #   static_configs:
   #     - targets: ['host.docker.internal:6333']
   #   metrics_path: /metrics
 
-  # Day 20 model-serving integration (optional, see §05)
+  # Day 20 model-serving integration (optional, see section 05)
   # - job_name: 'day20-llamacpp'
   #   static_configs:
   #     - targets: ['host.docker.internal:8080']

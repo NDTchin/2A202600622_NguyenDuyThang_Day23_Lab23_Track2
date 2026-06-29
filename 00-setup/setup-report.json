@@ -1,0 +1,33 @@
+{
+  "docker": {
+    "ok": false,
+    "version": "docker daemon not reachable: permission denied while trying to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine"
+  },
+  "compose_v2": {
+    "ok": true,
+    "version": "5.0.2"
+  },
+  "ram_gb_available": 0.0,
+  "ram_ok": false,
+  "required_ports": [
+    8000,
+    9090,
+    9093,
+    3000,
+    3100,
+    16686,
+    4317,
+    4318,
+    8898
+  ],
+  "bound_ports": [
+    9090,
+    3000,
+    3100,
+    16686,
+    4317,
+    4318,
+    8898
+  ],
+  "all_ports_free": false
+}

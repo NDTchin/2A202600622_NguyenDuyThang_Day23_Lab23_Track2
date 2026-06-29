@@ -1,18 +1,18 @@
-## Day 23 Track 2 — Observability Lab orchestration
+## Day 23 Track 2 - Observability Lab orchestration
 ##
 ## Quick start:
 ##   make setup    # one-time: pull images, create .env
 ##   make up       # start the 7-service stack
 ##   make smoke    # verify all services healthy
 ##   make demo     # run end-to-end demo (load + alert + trace + drift)
-##   make verify   # rubric gate — exit 0 if all checkpoints pass
+##   make verify   # rubric gate - exit 0 if all checkpoints pass
 ##   make down     # stop the stack
 ##   make clean    # stop + remove volumes (destructive)
 
 SHELL := /bin/bash
 COMPOSE ?= docker compose
 
-.PHONY: help setup up down restart logs smoke load alert trace drift demo verify clean lint-dashboards
+.PHONY: help setup up down restart logs smoke load alert trace drift demo verify clean lint-dashboards integration-stubs
 
 help:
 	@grep -E '^##|^[a-zA-Z_-]+:.*?## ' Makefile | sed -E 's/^## ?//; s/:.*## /\t/' | column -t -s $$'\t'
@@ -43,7 +43,7 @@ smoke: ## health-check all 7 services
 	@curl -fsS http://localhost:3000/api/health | grep -q '"database":"ok"' && echo "  grafana:       OK"
 	@curl -fsS http://localhost:3100/ready     > /dev/null && echo "  loki:          OK"
 	@curl -fsS http://localhost:16686/         > /dev/null && echo "  jaeger:        OK"
-	@curl -fsS http://localhost:8888/metrics   > /dev/null && echo "  otel-collector: OK"
+	@curl -fsS http://localhost:8898/metrics   > /dev/null && echo "  otel-collector: OK"
 	@echo "Stack healthy."
 
 load: ## run baseline locust load (concurrency=10, 60s)
@@ -61,8 +61,11 @@ trace: ## generate one traced request and print its trace_id
 drift: ## run drift detection notebook (cli mode)
 	cd 04-drift-detection && python3 scripts/drift_detect.py
 
-agentops: ## (bonus B3) instrument a mock agent: OTel spans + agent SLIs (deck §14/§19)
+agentops: ## (bonus B3) instrument a mock agent: OTel spans + agent SLIs (deck sections 14/19)
 	python3 BONUS-agentops/agent_run.py
+
+integration-stubs: ## start Day 19/20 stub exporters on the host
+	powershell -NoProfile -Command "Start-Process -WindowStyle Hidden -FilePath .\\.venv\\Scripts\\python.exe -ArgumentList '05-integration\\monitor-day19-vector-store.py'; Start-Process -WindowStyle Hidden -FilePath .\\.venv\\Scripts\\python.exe -ArgumentList '05-integration\\monitor-day20-llama-cpp.py'"
 
 demo: ## end-to-end demo (load -> alert -> trace -> drift)
 	$(MAKE) load
@@ -70,7 +73,7 @@ demo: ## end-to-end demo (load -> alert -> trace -> drift)
 	$(MAKE) trace
 	$(MAKE) drift
 
-verify: ## rubric gate — exits 0 only if all checkpoints pass
+verify: ## rubric gate - exits 0 only if all checkpoints pass
 	python3 scripts/verify.py
 
 lint-dashboards: ## validate Grafana dashboard JSONs
